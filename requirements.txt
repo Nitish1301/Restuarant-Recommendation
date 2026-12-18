@@ -1,0 +1,15 @@
+# Core LangChain/LangGraph project dependencies.
+# Local-model option: Ollama; no cloud LLM key is required.
+langchain
+langchain-core
+langchain-community
+langgraph
+langchain-ollama
+langchain-huggingface
+sentence-transformers
+faiss-cpu
+chromadb
+pandas
+pydantic
+pytest
+streamlit

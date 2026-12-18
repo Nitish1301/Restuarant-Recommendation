@@ -1,0 +1,50 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Environment variables / secrets
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local databases / vector stores
+chroma/
+chroma_db/
+vectorstore/
+faiss_index/
+
+# Model/cache files
+*.bin
+*.pt
+*.pth
+*.safetensors
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+
+# Streamlit
+.streamlit/secrets.toml
+# Local Gemini credentials (never commit keys)
+local_secrets.py

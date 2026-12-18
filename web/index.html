@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablewise · Restaurant finder</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<style>
+:root{--ink:#182722;--muted:#66756e;--brand:#24634f;--brand-dark:#173f34;--cream:#f6f8f5;--line:#dfe8e1;--green:#247a55;--blue:#2477d4;--gold:#c88928;--card:#fff;--shadow:0 10px 28px rgba(23,63,52,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+nav{height:66px;display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:auto;padding:0 22px}nav .logo{font-weight:850;font-size:23px;letter-spacing:-.8px;color:var(--brand)}nav .tag{color:var(--muted);font-size:13px}
+.hero{background:linear-gradient(115deg,#173f34 0%,#24634f 70%,#35775f 100%);color:#fff;padding:38px 0 32px}.wrap{max-width:1180px;margin:auto;padding:0 22px}.hero h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,54px);line-height:1.08;letter-spacing:-1.2px;margin:0 0 25px}.hero p{color:#eadbd4;margin:0 0 16px}
+form,.line{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.location-form{margin-bottom:12px}.query-form{margin-top:17px}.input{flex:1;min-width:210px;border:1px solid #e8ddd6;border-radius:999px;background:#fff;color:var(--ink);padding:14px 19px;font:inherit;outline:none}.input:focus,select:focus{border-color:#d49b84;box-shadow:0 0 0 3px #d49b8433}button,.pill,select{font:inherit;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);padding:11px 17px;cursor:pointer}button:hover{filter:brightness(.97);transform:translateY(-1px)}button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700;padding:13px 22px}button.gps{background:#fff;color:#254f80;border-color:#d9e5f1;font-weight:650}.here{font-size:13px;color:#f3ddd2;margin:10px 0 0}.suggestions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.suggestions button{font-size:13px;padding:7px 12px}
+main{max-width:1180px;margin:24px auto 70px;padding:0 22px}.chat-panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:22px}.chat-head{display:flex;gap:11px;align-items:center;margin-bottom:13px}.chat-head .chat-title{flex:1}.test-gemini{font-size:12px;padding:8px 12px;color:#24634f;border-color:#dce9e0;background:#f5faf6}.chat-head small{display:block}.bot-avatar{width:38px;height:38px;border-radius:14px;background:#f7e5dc;display:grid;place-items:center;font-size:21px}.chat-head strong{display:block}.chat-head small{color:var(--muted)}.chat-log{display:flex;flex-direction:column;gap:9px;max-height:230px;overflow:auto;padding-right:4px}.bubble{max-width:min(850px,95%);padding:11px 14px;border-radius:16px;white-space:pre-wrap}.bubble.bot{background:#f7f1ed;border-top-left-radius:5px;align-self:flex-start}.bubble.user{background:#f0e0d8;border-top-right-radius:5px;align-self:flex-end}.bubble .sub{color:var(--muted);font-size:12px;display:block;margin-top:4px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 13px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{padding:9px 15px}.chips button.active{background:#f7e6dd;border-color:#e2b6a3;color:#8f321e}.filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.filters select{padding:10px 13px}.filters label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px}.filters input{accent-color:var(--brand)}
+.options{margin:16px 0 12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.options summary{cursor:pointer;font-weight:650;color:#66564e;list-style:none}
+.options summary::-webkit-details-marker{display:none}
+.options summary:after{content:'＋';float:right;color:var(--brand);font-weight:800}
+.options[open] summary:after{content:'−'}
+.options-content{display:grid;gap:12px;padding:12px 0 3px}
+.options .chips{gap:7px}
+.options .chips button{padding:7px 12px;font-size:13px}
+.options .filters{gap:14px}
+.options .filters label{font-size:13px}
+.options .filters select{padding:8px 11px}
+.options .filters label:has(select){gap:8px}
+button:disabled{opacity:.65;cursor:wait;transform:none}
+.status{color:var(--muted);margin:12px 0 10px;font-size:14px}.status strong{color:var(--ink)}#map{height:390px;border-radius:22px;border:1px solid var(--line);overflow:hidden;z-index:0;box-shadow:var(--shadow)}.map-legend{display:flex;gap:17px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;color:var(--muted);width:max-content;max-width:100%;margin:10px 0 18px}.legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.legend-user{background:var(--blue)}.legend-rest{background:var(--gold)}
+.results-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:22px 0 12px}.results-head h2{font-size:21px;margin:0}.results-head small{color:var(--muted)}#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}.restaurant{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 5px 22px #25150e08;transition:.18s;display:flex;flex-direction:column}.restaurant:hover,.restaurant.selected{box-shadow:0 12px 28px #25150e14;border-color:#d6a38e;transform:translateY(-2px)}.photo{height:172px;background:#f2e6df;position:relative;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover;display:block}.photo-placeholder{width:100%;height:100%;display:grid;place-items:center;color:#a87a65;font-size:44px;background:linear-gradient(135deg,#f5e9e1,#ead3c7)}.photo-credit{position:absolute;bottom:7px;left:8px;max-width:calc(100% - 16px);padding:3px 7px;border-radius:7px;background:#fffE;color:#5d514a;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none}.photo-credit a{color:inherit;text-decoration:none}.review-ribbon{position:absolute;top:10px;right:10px;padding:6px 10px;border-radius:999px;background:#ffffffed;color:#1d4d3d;font-size:11px;font-weight:750;text-decoration:none;box-shadow:0 2px 10px #0002}.photo-credit.provider{background:#ffffffed}.dialog-photo small{display:block;padding:6px 10px;font-size:11px;color:var(--muted)}.dialog-photo small a{color:inherit}.badge-row{position:absolute;top:11px;left:11px;right:11px;display:flex;gap:7px;flex-wrap:wrap}.badge{font-size:11px;font-weight:750;border-radius:999px;padding:5px 9px;background:#fff;color:var(--ink);box-shadow:0 2px 10px #0001}.badge.recommended{background:#eaf6ef;color:#17633f}.badge.within{background:#e6f5ec;color:#17633f}.badge.over{background:#fff0df;color:#925511}.card-body{padding:14px 15px 15px;display:flex;flex-direction:column;gap:8px;flex:1}.card-body .meta:empty{display:none}.title-line{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.title-line h3{font-size:17px;line-height:1.25;margin:0}.branch{color:var(--muted);font-size:12px;margin-top:3px}.distance{font-size:12px;color:#735f55;white-space:nowrap;padding:4px 7px;background:#faf3ee;border-radius:8px}.meta{font-size:12px;color:var(--muted)}.menu-preview{background:#fff9f5;border:1px solid #f0e4dc;border-radius:12px;padding:9px 10px}.menu-line{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0}.menu-line strong{white-space:nowrap}.menu-note{font-size:11px;color:var(--muted);margin-top:4px}.card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:4px}.card-actions a,.card-actions button{font-size:12px;text-decoration:none;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink)}.card-actions .detail-btn{background:var(--brand);color:#fff;border-color:var(--brand)}.empty{padding:26px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:18px;grid-column:1/-1}
+.dialog{width:min(680px,94vw);max-height:88vh;border:0;padding:0;border-radius:22px;box-shadow:0 24px 70px #0004}.dialog::backdrop{background:#1f120ed1}.dialog-inner{padding:0 22px 22px}.dialog-photo{height:220px;margin:0 -22px 17px;background:#f3e5dc}.dialog-photo img{width:100%;height:100%;object-fit:cover}.dialog h2{margin:5px 0 2px}.dialog p{color:var(--muted)}.menu-table{width:100%;border-collapse:collapse;margin:12px 0}.menu-table td{padding:10px 4px;border-bottom:1px solid var(--line);vertical-align:top}.menu-table td:last-child{text-align:right;white-space:nowrap;font-weight:750}.dialog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.dialog-actions a,.dialog-actions button{font-size:13px;text-decoration:none}.disclaimer{font-size:11px;color:var(--muted);margin-top:12px}.footer{color:var(--muted);font-size:12px;margin:28px 0;text-align:center}.loading{padding:24px;background:#fff;border-radius:15px;color:var(--muted)}
+/* The blue user pin and warm restaurant markers intentionally use different shapes/colors. */
+.user-div-icon,.restaurant-div-icon{background:transparent;border:0}.user-pin{width:38px;height:38px;border-radius:50% 50% 50% 7px;transform:rotate(-45deg);background:var(--blue);border:3px solid white;box-shadow:0 3px 12px #143d7066;display:grid;place-items:center}.user-pin span{transform:rotate(45deg);font-size:18px;color:white}.food-pin{width:35px;height:35px;border-radius:50% 50% 50% 7px;transform:rotate(-45deg);background:var(--gold);border:3px solid white;box-shadow:0 3px 11px #633b1b55;display:grid;place-items:center}.food-pin span{transform:rotate(45deg);font-size:16px}
+@media(max-width:650px){nav{height:56px;padding:0 16px}.wrap,main{padding-left:15px;padding-right:15px}.hero{padding:31px 0 28px}.hero h1{font-size:34px}.input{min-width:100%}.location-form button,.query-form button{width:100%}.chat-panel{padding:14px}.toolbar{align-items:flex-start}.filters{width:100%}#map{height:330px}.photo{height:158px}.results-head{align-items:start;flex-direction:column}}
+</style>
+</head>
+<body>
+<nav><div class="logo">🍽 Tablewise</div><div class="tag">Find your next favourite meal</div></nav>
+<header class="hero"><div class="wrap">
+  <h1>What are you craving today?</h1>
+  <p>Choose a location, describe your craving, and compare nearby places.</p>
+  <form id="where" class="location-form">
+    <button type="button" id="gps" class="gps">📍 Use my location</button>
+    <input class="input" id="place" placeholder="Your location will appear here, or enter a city" autocomplete="off">
+    <button type="submit">Set</button>
+  </form>
+  <div id="places" class="suggestions"></div>
+  <div id="here" class="here" aria-live="polite">📍 Choose your location to get started</div>
+  <form id="find" class="query-form">
+    <input class="input" id="q" placeholder="What do you want to eat? e.g. veg thali under ₹300" autocomplete="off">
+    <button class="primary" type="submit">Search</button>
+  </form>
+</div></header>
+<main>
+  <section class="chat-panel" aria-label="Tablewise chat assistant">
+    <div class="chat-head"><div class="bot-avatar">🤖</div><div class="chat-title"><strong>Tablewise food assistant</strong><small id="assistant-status">Tell me what you are craving</small></div></div>
+    <div id="chatlog" class="chat-log"><div class="bubble bot">Hi! Tell me your craving, budget and location. I’ll find up to three nearby matches and show verified menu prices when available.</div></div>
+  </section>
+  <details class="options">
+    <summary>More options</summary>
+    <div class="options-content">
+      <div class="chips" id="chips"></div>
+      <div class="filters">
+        <label>Distance
+          <select id="radius" aria-label="Search radius"><option value="3">3 km</option><option value="5">5 km</option><option value="10" selected>10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="30">30 km</option><option value="50">50 km</option></select>
+        </label>
+        <label>Sort by
+          <select id="sort" aria-label="Sort restaurants"><option value="match">Best match</option><option value="near">Nearest</option><option value="name">Name</option></select>
+        </label>
+        <label><input type="checkbox" id="veg"> Vegetarian only</label>
+      </div>
+    </div>
+  </details>
+  <p id="msg" class="status" role="status">Choose a location and search for a dish or budget.</p>
+  <div id="map" aria-label="Restaurant map"></div>
+  <div class="map-legend"><span><i class="legend-dot legend-user"></i>Your location</span><span><i class="legend-dot legend-rest"></i>Restaurants</span><span>Click a marker or card for details</span></div>
+  <div class="results-head"><div><h2>Restaurants around you</h2><small id="result-sub">Up to three best matches · 10 km search by default</small></div></div>
+  <div id="list"></div>
+  <div class="footer">Map data © OpenStreetMap contributors · Food photos are attributed to Wikimedia Commons or shown as local illustrations. Menu snapshots are not live.</div>
+</main>
+<dialog id="info" class="dialog"><div id="dialog-content"></div></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+let locationPoint=null,restaurants=[],sequence=0,userMarker=null,restaurantLayer=null,locationCircle=null,chatEntries=0;
+const map=L.map('map',{scrollWheelZoom:true}).setView([23.235,77.425],12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+restaurantLayer=L.layerGroup().addTo(map);
+const userIcon=L.divIcon({className:'user-div-icon',html:'<div class="user-pin"><span>●</span></div>',iconSize:[40,44],iconAnchor:[20,40]});
+const restaurantIcon=L.divIcon({className:'restaurant-div-icon',html:'<div class="food-pin"><span>🍴</span></div>',iconSize:[38,42],iconAnchor:[19,38]});
+
+function chat(text,who='bot',sub=''){
+  const bubble=document.createElement('div');bubble.className='bubble '+who;
+  bubble.textContent=text;
+  if(sub){const small=document.createElement('span');small.className='sub';small.textContent=sub;bubble.append(small)}
+  $('chatlog').append(bubble);$('chatlog').scrollTop=$('chatlog').scrollHeight;
+}
+async function api(url){const response=await fetch(url);let body={};try{body=await response.json()}catch{throw new Error('The server returned an unreadable response.')}if(!response.ok)throw new Error(typeof body.detail==='string'?body.detail:'Request failed.');return body}
+function updateLocationMarker(center,radius){
+  const point=[Number(center[0]),Number(center[1])];
+  if(userMarker)userMarker.setLatLng(point);else userMarker=L.marker(point,{icon:userIcon,zIndexOffset:1000}).addTo(map).bindTooltip('Your selected location');
+  if(locationCircle)locationCircle.setLatLng(point).setRadius(radius*1000);else locationCircle=L.circle(point,{radius:radius*1000,color:'#2477d4',weight:1,opacity:.5,fillColor:'#2477d4',fillOpacity:.05}).addTo(map);
+}
+function setLocation(point){
+  locationPoint={label:point.label||'Selected location',lat:Number(point.lat),lon:Number(point.lon)};
+  $('place').value=locationPoint.label;
+  $('here').textContent='📍 '+locationPoint.label;$('places').innerHTML='';
+  updateLocationMarker([locationPoint.lat,locationPoint.lon],Number($('radius').value));
+  map.setView([locationPoint.lat,locationPoint.lon],14);
+  if($('q').value.trim())runSearch(false);else $('msg').innerHTML='<strong>Location set.</strong> Now ask for a dish, cuisine or budget.';
+}
+function mapLink(row){const q=encodeURIComponent(row.address||row.name+', Bhopal');return 'https://www.google.com/maps/dir/?api=1&destination='+q}
+function providerLinks(row){
+  const term=encodeURIComponent(row.name+' '+(row.branch||'')+' Bhopal menu');
+  const place=encodeURIComponent(row.name+' '+(row.address||row.branch||'Bhopal'));
+  const menuUrl=row.provider==='Zomato'&&row.provider_url?row.provider_url:`https://www.zomato.com/bhopal/search?q=${term}`;
+  return `<a href="${esc(menuUrl)}" target="_blank" rel="noopener">Zomato menu</a>`;
+}
+function priceBadge(row,budget){
+  if(!row.featured)return '<span class="badge">Menu price unknown</span>';
+  if(budget==null)return '<span class="badge">Snapshot price</span>';
+  const match=(row.menu||[]).some(item=>Number(item.price)<=budget);
+  return match?'<span class="badge within">Snapshot within budget</span>':'<span class="badge over">Snapshot over budget</span>';
+}
+function cardHtml(row,index,budget){
+  const first=(row.menu||[]).slice(0,2);
+  const fallback=row.photo_url||'/assets/food-thali.svg';
+  const imageLabel=row.photo_kind==='provider'?'Restaurant listing photo':row.photo_kind==='commons'?'Food photograph (Wikimedia Commons)':'Illustrative food artwork';
+  const image=`<img src="${esc(fallback)}" data-fallback="${esc(row.photo_fallback_url||'')}" data-fallback-page="${esc(row.photo_fallback_page_url||'')}" data-fallback-credit="${esc(row.photo_fallback_credit||'')}" alt="${esc(imageLabel)}" loading="lazy" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback;const c=this.parentElement.querySelector('.photo-credit');if(c){c.href=this.dataset.fallbackPage;c.textContent='Photo: '+this.dataset.fallbackCredit+' · Wikimedia Commons';}this.dataset.fallback='';}else{this.onerror=null;this.src='/assets/food-thali.svg';const c=this.parentElement.querySelector('.photo-credit');if(c)c.textContent='Illustrative food artwork';}">`;
+  const credit=row.photo_kind==='commons'&&row.photo_page_url?`<a class="photo-credit" href="${esc(row.photo_page_url)}" target="_blank" rel="noopener">Photo credit · ${esc(row.photo_credit||'Wikimedia Commons')}</a>`:row.photo_kind==='provider'?`<a class="photo-credit provider" href="${esc(row.photo_page_url||row.provider_url||'#')}" target="_blank" rel="noopener">${esc(row.photo_credit||'Provider listing image')}</a>`:`<span class="photo-credit">Illustrative dish photo</span>`;
+  const reviewUrl=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(row.name+' '+(row.branch||'')+' Bhopal')}`;
+  const menu=first.length?`<div class="menu-preview">${first.map(item=>`<div class="menu-line"><span>${esc(item.name)}</span><strong>₹${Number(item.price).toLocaleString('en-IN',{maximumFractionDigits:2})}</strong></div>`).join('')}${row.menu.length>2?`<div class="menu-note">+ ${row.menu.length-2} more</div>`:''}</div>`:'<div class="menu-note">Menu price not verified</div>';
+  return `<article class="restaurant" data-index="${index}" id="card-${index}">
+    <div class="photo">${image}${credit}<a class="review-ribbon" href="${esc(reviewUrl)}" target="_blank" rel="noopener">★ Read genuine reviews ↗</a><div class="badge-row">${row.preference_match?'<span class="badge recommended">Thali match</span>':''}${priceBadge(row,budget)}</div></div>
+    <div class="card-body"><div class="title-line"><div><h3>${index+1}. ${esc(row.name)}</h3>${row.branch?`<div class="branch">${esc(row.branch)}</div>`:''}</div><span class="distance">${Number(row.km).toFixed(2)} km</span></div>
+      <div class="meta">${esc(row.cuisine||'Cuisine not listed')}${row.veg?` · ${esc(row.veg)}`:''}</div>
+      ${menu}
+      <div class="card-actions"><button class="detail-btn" data-action="details" data-index="${index}">Menu info</button><a href="${esc(mapLink(row))}" target="_blank" rel="noopener">Directions</a>${providerLinks(row)}</div>
+    </div></article>`;
+}
+function showDetails(index){
+  const row=restaurants[index];if(!row)return;
+  const menu=(row.menu||[]).length?`<table class="menu-table"><tbody>${row.menu.map(item=>`<tr><td><strong>${esc(item.name)}</strong><br><small>${esc(item.description||'')}</small></td><td>₹${Number(item.price).toLocaleString('en-IN',{maximumFractionDigits:2})}</td></tr>`).join('')}</tbody></table>`:'<p>No public menu snapshot is attached to this OpenStreetMap place yet. Use the food-app search links below to check current listings.</p>';
+  const photo=row.photo_url?`<div class="dialog-photo"><img src="${esc(row.photo_url)}" alt="Food photograph or illustrative dish image" onerror="this.onerror=null;this.src='/assets/food-thali.svg'"><small>${row.photo_kind==='commons'&&row.photo_page_url?`<a href="${esc(row.photo_page_url)}" target="_blank" rel="noopener">Photo credit: ${esc(row.photo_credit||'Wikimedia Commons')} · ${esc(row.photo_license||'license')}</a>`:'Illustrative food artwork; not a restaurant-specific photo'}</small></div>`:'';
+  $('dialog-content').innerHTML=`<div class="dialog-inner">${photo}<h2>${esc(row.name)}</h2><div class="branch">${esc(row.branch||'Nearby restaurant')} · ${Number(row.km).toFixed(2)} km away</div><p>${esc(row.address||'Address not available in OpenStreetMap')}</p><p><strong>${esc(row.cuisine||'Cuisine not listed')}</strong></p>${menu}<p class="disclaimer">${esc(row.location_precision||'Map location may be approximate.')}. ${esc(row.source_note||'Menu prices are not available in OpenStreetMap. Follow the provider search link to verify current menu and prices.')}</p><div class="dialog-actions"><a href="${esc(mapLink(row))}" target="_blank" rel="noopener">📍 Get directions</a>${providerLinks(row)}<button id="close-dialog">Close</button></div></div>`;
+  $('info').showModal();$('close-dialog').onclick=()=>$('info').close();
+}
+function focusRestaurant(index){
+  const row=restaurants[index];if(!row)return;
+  document.querySelectorAll('.restaurant.selected').forEach(el=>el.classList.remove('selected'));
+  const card=$('card-'+index);if(card){card.classList.add('selected');card.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  map.setView([row.lat,row.lon],16);showDetails(index);
+}
+function drawMap(rows,center,radius){
+  restaurantLayer.clearLayers();updateLocationMarker(center,radius);
+  rows.forEach((row,index)=>{
+    const marker=L.marker([row.lat,row.lon],{icon:restaurantIcon}).bindTooltip(`${row.name}${row.branch?' · '+row.branch:''}`);
+    marker.on('click',()=>focusRestaurant(index));marker.addTo(restaurantLayer);
+  });
+  if(locationCircle){map.fitBounds(locationCircle.getBounds(),{padding:[18,18],maxZoom:15})}else map.setView(center,14);
+}
+async function runSearch(addUserMessage=true){
+  if(!locationPoint){$('msg').textContent='Please choose your location first.';return}
+  const query=$('q').value.trim();if(addUserMessage&&query)chat(query,'user');
+  const current=++sequence,params=new URLSearchParams({q:query,lat:String(locationPoint.lat),lon:String(locationPoint.lon),radius:$('radius').value,sort:$('sort').value,veg:String($('veg').checked)});
+  $('msg').textContent='Searching free map data and finding relevant food photos…';$('list').innerHTML='<div class="loading">Finding up to three places and matching food photos…</div>';
+  try{
+    const data=await api('/api/restaurants?'+params);if(current!==sequence)return;
+    restaurants=data.results||[];const similar=data.similar||[],mainCount=restaurants.length;restaurants=restaurants.concat(similar);
+    const priceNote=data.budget?`Budget detected: ₹${data.budget}. `:'';
+    const aiLabel='';
+    $('msg').textContent=priceNote+`${mainCount} recommendations · ${data.radius} km`;
+    $('result-sub').textContent=restaurants.length+' relevant matches · menu snapshots shown when available';
+    $('list').innerHTML=(mainCount?restaurants.slice(0,mainCount).map((row,index)=>cardHtml(row,index,data.budget)).join(''):`<div class="empty">${esc(data.empty_message||'No relevant restaurants found. Try another search or increase the radius.')}</div>`)+(similar.length?`<h3 style="grid-column:1/-1;margin:18px 0 0">Similar nearby places</h3><p style="grid-column:1/-1;margin:0;color:var(--muted)">These are not ${esc(data.search_name||'your search')}. Shown only as alternatives.</p>`+similar.map((row,i)=>cardHtml(row,mainCount+i,data.budget)).join(''):'');
+    drawMap(restaurants,data.center,data.radius);
+    if(addUserMessage||chatEntries===0){chat(data.assistant_message||'Here are the nearby places I found.','bot',`Data: ${data.sources.join(' · ')}`);chatEntries++}
+  }catch(error){if(current!==sequence)return;$('msg').textContent=error.message;$('list').innerHTML='<div class="empty">The restaurant service could not complete this search. You can retry in a moment.</div>';chat('I could not finish that search: '+error.message,'bot')}
+}
+
+async function refreshAssistantStatus(){
+  try{const status=await api('/api/health');$('assistant-status').textContent='Tell me what you are craving';}
+  catch{$('assistant-status').textContent='Restaurant search'}
+}
+refreshAssistantStatus();
+
+
+$('gps').onclick=()=>{
+  const button=$('gps');
+  if(!navigator.geolocation){$('here').textContent='📍 Browser location is unavailable. Enter a city or locality.';return}
+  button.disabled=true;button.textContent='Getting location…';
+  $('here').textContent='📍 Waiting for browser location permission…';
+  navigator.geolocation.getCurrentPosition(async position=>{
+    const lat=position.coords.latitude,lon=position.coords.longitude;
+    const fallbackLabel=`Current location (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+    setLocation({label:'Your current location',lat,lon});
+    try{
+      const place=await api(`/api/reverse-geocode?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`);
+      // Do not overwrite a newer location selected while reverse geocoding was in flight.
+      if(locationPoint&&locationPoint.lat===lat&&locationPoint.lon===lon){
+        locationPoint.label=place.label||fallbackLabel;
+        $('place').value=locationPoint.label;
+        $('here').textContent='📍 '+locationPoint.label;
+      }
+    }catch(error){
+      if(locationPoint&&locationPoint.lat===lat&&locationPoint.lon===lon){
+        locationPoint.label=fallbackLabel;$('place').value=fallbackLabel;
+        $('here').textContent='📍 GPS location set. Address lookup unavailable; coordinates are shown.';
+      }
+    }finally{button.disabled=false;button.textContent='📍 Use my location'}
+  },error=>{
+    $('here').textContent=error.code===1?'📍 Location permission was denied. Enter a city/locality instead.':'📍 Could not get GPS location. Enter a city/locality instead.';
+    button.disabled=false;button.textContent='📍 Use my location';
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+};
+$('where').onsubmit=async event=>{
+  event.preventDefault();const query=$('place').value.trim();if(query.length<2){$('here').textContent='Enter at least two characters.';return}
+  try{const matches=await api('/api/geocode?q='+encodeURIComponent(query));$('places').innerHTML='';if(!matches.length){$('here').textContent='No matching location found. Try a nearby landmark.';return}
+    matches.forEach(point=>{const button=document.createElement('button');button.textContent=point.label;button.onclick=()=>setLocation(point);$('places').append(button)});
+    if(matches.length===1)setLocation(matches[0]);else $('here').textContent='Choose the correct location from the suggestions.';
+  }catch(error){$('here').textContent=error.message}
+};
+$('find').onsubmit=event=>{event.preventDefault();runSearch(true)};
+$('list').addEventListener('click',event=>{const detail=event.target.closest('[data-action="details"]');if(detail){showDetails(Number(detail.dataset.index));return}const card=event.target.closest('.restaurant');if(card){const index=Number(card.dataset.index);document.querySelectorAll('.restaurant.selected').forEach(el=>el.classList.remove('selected'));card.classList.add('selected');map.setView([restaurants[index].lat,restaurants[index].lon],16)}});
+['radius','sort','veg'].forEach(id=>$(id).addEventListener('change',()=>{if(locationPoint)runSearch(false)}));
+['Biryani','South Indian','Chinese','Pizza','Cafe','Thali'].forEach(category=>{const button=document.createElement('button');button.textContent=category;button.onclick=()=>{$('q').value=category;button.parentElement.querySelectorAll('button').forEach(el=>el.classList.remove('active'));button.classList.add('active');runSearch(true)};$('chips').append(button)});
+</script>
+</body>
+</html>
